@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Monedas Animadas Adaptadas</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;600&display=swap" rel="stylesheet">
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Fredoka', sans-serif;
+    background: url("fondo.png") no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* Contenedor principal con cuadrícula */
+.main {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr); /* columnas 1–9 */
+    grid-template-rows: repeat(20, 1fr);   /* filas a–t */
+    width: 100%;
+    height: 100vh;
+}
+
+/* Área azul: Saldo + contador */
+.saldo-container {
+    grid-column: 2 / 4; /* columnas 1,2,3 */
+    grid-row: 10 / 4;    /* filas b,c */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 10px;
+}
+#saldo-label {
+    font-size: 6vw;   /* aumentado 50% */
+    font-weight: 600;
+    color: #000;
+    margin: 0;
+}
+#valor {
+    font-size: 9vw;   /* aumentado 50% */
+    font-weight: 300;
+    color: #000;
+    margin: 0;
+}
+
+/* Área azul: monedas */
+.contenedor {
+    grid-column: 2/ 4; /* columnas 2,3 */
+    grid-row: 4 / 15;   /* filas h–n */
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    overflow: visible; /* permitimos que salgan del rectángulo */
+    position: relative;
+}
+.moneda {
+    width: 50%;
+    height: 100%;
+    border-radius: 50%;
+    background: url("./moneda.png") no-repeat center/contain;
+    position: absolute;
+    bottom: -20%; /* desplazamos toda la animación 4 filas hacia abajo */
+    animation: caer 0.6s ease-out forwards;
+}
+@keyframes caer {
+    0% { transform: translateY(-75px) scale(0.8); opacity: 0; }
+    70% { transform: translateY(10px) scale(1.05); opacity: 1; }
+    100% { transform: translateY(0) scale(1); }
+}
+.moneda:hover {
+    transform: scale(1.1) rotate(-5deg);
+}
+
+/* Área azul: botones */
+.botones {
+    grid-column: 3 / 8; /* columnas 3–7 */
+    grid-row: 16 / 20;  /* filas p–s */
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+}
+button {
+    margin: 12px;
+    padding: 5px 24px;   /* reducido 75% en altura */
+    font-size: 3.6vw;    /* +20% tipografía */
+    font-weight: 600;
+    text-transform: uppercase;
+    border: 2px solid #374151;
+    border-radius: 12px;
+    cursor: pointer;
+    width: 100%;
+    background: rgb(246,247,252);
+    color: rgb(192,39,0);
+    transition: transform 0.2s, filter 0.2s;
+}
+button:hover {
+    transform: scale(1.05);
+    filter: brightness(0.95);
+}
+</style>
+</head>
+<body>
+    <div class="main">
+        <!-- Área saldo -->
+        <div class="saldo-container">
+            <div id="saldo-label">Saldo</div>
+            <div id="valor">$1000</div>
+        </div>
+
+        <!-- Área monedas -->
+        <div class="contenedor" id="contenedor"></div>
+
+        <!-- Área botones -->
+        <div class="botones">
+            <button onclick="quitarMoneda()">PAGAR</button>
+            <button onclick="agregarMoneda()">SALDO</button>
+        </div>
+    </div>
+
+    <script>
+        const contenedor = document.getElementById("contenedor");
+        const valor = document.getElementById("valor");
+        let cantidad = 10;
+
+        function actualizarValor() {
+            valor.textContent = "$" + (cantidad * 100);
+        }
+
+        function agregarMoneda() {
+            if (cantidad < 10) {
+                cantidad++;
+                const moneda = document.createElement("div");
+                moneda.classList.add("moneda");
+                moneda.style.bottom = (-20 + (1.5 * (cantidad - 1))) + "vh"; // desplazadas 4 filas hacia abajo
+                contenedor.appendChild(moneda);
+                actualizarValor();
+            }
+        }
+
+        function quitarMoneda() {
+            if (cantidad > 0) {
+                contenedor.removeChild(contenedor.lastChild);
+                cantidad--;
+                actualizarValor();
+            }
+        }
+
+        // Animación inicial con desplazamiento hacia abajo
+        for (let i = 0; i < 10; i++) {
+            setTimeout(() => {
+                const moneda = document.createElement("div");
+                moneda.classList.add("moneda");
+                moneda.style.bottom = (-20 + (1.5 * i)) + "vh"; // desplazadas 4 filas hacia abajo
+                contenedor.appendChild(moneda);
+            }, i * 200);
+        }
+    </script>
+</body>
+</html>
